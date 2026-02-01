@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة نُور الهداية</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --p: #1b4332; --s: #2d6a4f; --a: #d4a373; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            margin: 0; padding: 15px;
+            background: linear-gradient(-45deg, #1b4332, #2d6a4f, #081c15, #1b4332);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex; justify-content: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container { max-width: 550px; width: 100%; position: relative; }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        /* منطقة التصوير: تم ضبطها لتكون ضخمة لبينتريست */
+        #q-capture {
+            padding: 60px 40px;
+            background: white;
+            border-radius: 20px;
+            min-height: 500px; /* ضمان طول كافٍ */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #eee;
+        }
+
+        .content {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            line-height: 2.2;
+            color: var(--p);
+            margin: 25px 0;
+        }
+
+        .tag { color: var(--a); font-weight: bold; font-size: 0.9rem; }
+
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+        
+        button {
+            border: none; padding: 12px 25px; border-radius: 15px;
+            cursor: pointer; font-family: 'Tajawal'; font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-main {
+            background: var(--a); color: white; width: 100%;
+            padding: 20px; font-size: 1.2rem; margin-top: 10px;
+            box-shadow: 0 10px 25px rgba(212, 163, 115, 0.3);
+        }
+
+        .btn-save { background: var(--p); color: white; }
+        .btn-action { background: #f0f4f0; color: var(--p); }
+
+        #counter {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: var(--p); color: white;
+            display: flex; align-items: center; justify-content: center;
+            margin: 20px auto; font-size: 2.5rem; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header style="text-align: center; margin: 30px 0; color: white;">
+        <h1 style="font-family: 'Amiri'; font-size: 2.8rem; margin: 0; text-shadow: 0 4px 10px rgba(0,0,0,0.3);">نُور الهِداية</h1>
+    </header>
+
+    <div class="card">
+        <div id="q-capture">
+            <span class="tag">۞ آية من الذكر الحكيم ۞</span>
+            <div id="q-text" class="content">...</div>
+            <div id="q-info" style="font-size: 0.9rem; color: #888;"></div>
+            <div style="margin-top: 30px; font-size: 0.7rem; color: var(--a);">نشر عبر منصة نور الهداية</div>
+        </div>
+        <div class="btn-group">
+            <button class="btn-save" onclick="saveForPinterest()">حفظ للصورة (Pinterest) 🖼️</button>
+            <button class="btn-action" onclick="playQ()">صوت 🔊</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="tag">📜 السنة النبوية</span>
+        <div id="h-text" class="content" style="font-size: 1.3rem;">...</div>
+    </div>
+
+    <div class="card">
+        <span class="tag">📿 مسبحة الذاكر</span>
+        <div id="d-text" class="content" style="font-size: 1.5rem;">سبحان الله</div>
+        <div id="counter" onclick="tasbih()">0</div>
+    </div>
+
+    <button class="btn-main" onclick="loadAll()">تحديث المحتوى ↺</button>
+</div>
+
+<audio id="player"></audio>
+
+<script>
+    let qAudio = ""; let count = 0;
+
+    async function loadAll() {
+        // قرآن
+        const id = Math.floor(Math.random() * 6236) + 1;
+        try {
+            const res = await fetch(`https://api.alquran.cloud/v1/ayah/${id}/ar.alafasy`);
+            const d = await res.json();
+            document.getElementById('q-text').innerText = d.data.text;
+            document.getElementById('q-info').innerText = `سورة ${d.data.surah.name} - آية ${d.data.numberInSurah}`;
+            qAudio = d.data.audio;
+        } catch(e) {}
+
+        // حديث
+        try {
+            const res = await fetch('https://api.hadith.gading.dev/books/muslim?range=1-300');
+            const d = await res.json();
+            document.getElementById('h-text').innerText = d.data.hadiths[Math.floor(Math.random()*d.data.hadiths.length)].arab;
+        } catch(e) { document.getElementById('h-text').innerText = "الكلمة الطيبة صدقة."; }
+
+        // أذكار
+        const ads = ["سبحان الله", "الحمد لله", "لا إله إلا الله", "الله أكبر"];
+        document.getElementById('d-text').innerText = ads[Math.floor(Math.random()*ads.length)];
+        
+        count = 0; document.getElementById('counter').innerText = 0;
+        document.getElementById('counter').style.background = "var(--p)";
+    }
+
+    // وظيفة الحفظ المخصصة لبينتريست
+    function saveForPinterest() {
+        const area = document.getElementById('q-capture');
+        // رفع الجودة بشكل كبير لضمان تخطي فحص بكسلات بينتريست
+        html2canvas(area, {
+            scale: 3, // يضاعف الأبعاد 3 مرات
+            backgroundColor: "#ffffff",
+            logging: false,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'Noor-Pinterest-Ayah.png';
+            link.href = canvas.toDataURL("image/png", 1.0);
+            link.click();
+        });
+    }
+
+    function tasbih() {
+        if(count < 10) {
+            count++; document.getElementById('counter').innerText = count;
+            if(count === 10) document.getElementById('counter').style.background = "var(--a)";
+            if(navigator.vibrate) navigator.vibrate(30);
+        }
+    }
+
+    function playQ() { const p = document.getElementById('player'); p.src = qAudio; p.play(); }
+    window.onload = loadAll;
+</script>
+</body>
+</html>
+
